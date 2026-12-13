@@ -12,6 +12,8 @@ dev-dist
 # Local agent / planning tooling (not part of the shipped app)
 .clinerules/
 .cursor/
-.github/
+.github/*
+!.github/workflows/
+!.github/workflows/**
 tasks/
 specific_rule_files/

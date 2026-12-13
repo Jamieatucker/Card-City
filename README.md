@@ -8,7 +8,7 @@ Offline Progressive Web App for local card tables: blackjack, Texas hold'em, Ame
 
 Live site: [jamieatucker.github.io/Card-City](https://jamieatucker.github.io/Card-City/). The Vite `base` is `./` so relative asset URLs work on GitHub Pages.
 
-**Deploy:** GitHub Pages serves from **`main` / `/`** (repo root). Build with `npm run build`, publish the PWA shell to the repo root with `npm run pages:sync`, then commit and push `main`. That sync writes root `index.html` + `manifest.json` (plus `assets/`, `icons/`, `sw.js`) and removes those PWA files from `docs/` so documentation markdown stays untouched. In Settings → Pages, set Source to **Deploy from a branch** → `main` / `/` (root). `npm run dev` / `npm run build` restore the Vite entry from `scripts/vite-index.html` before starting Vite.
+**Deploy:** The live site is published from the production `dist/` PWA (site root `/`, not `/docs`). Build with `npm run build`, sync the shell into the repo root with `npm run pages:sync` (writes root `index.html` + `manifest.json` plus `assets/` / `icons/` / `sw.js`, and clears those files from `docs/`), then commit and push `main`. GitHub Actions (`.github/workflows/deploy-pages.yml`) builds `dist/` and deploys it to Pages. In Settings → Pages, set Source to **GitHub Actions**. `npm run dev` / `npm run build` restore the Vite entry from `scripts/vite-index.html` before starting Vite.
 
 ## Run locally
 

@@ -6,6 +6,7 @@ import {
   assertDocsHasNoPwa,
   assertRootHasPwa,
   cleanDocsPwa,
+  cleanRootPwa,
   copyDistToRoot,
   syncPages,
 } from "../scripts/pages-sync.mjs";
@@ -119,5 +120,18 @@ describe("pages root deploy", () => {
 
     expect(readFileSync(join(rootDir, "package.json"), "utf8")).toContain("card-city");
     expect(existsSync(join(rootDir, "src", "main.tsx"))).toBe(true);
+  });
+
+  it("clears published root PWA files so Vite will not fingerprint them", () => {
+    const { rootDir, distDir, docsDir } = tempWorkspace();
+    syncPages({ rootDir, distDir, docsDir });
+    expect(existsSync(join(rootDir, "manifest.json"))).toBe(true);
+
+    cleanRootPwa(rootDir);
+
+    expect(existsSync(join(rootDir, "manifest.json"))).toBe(false);
+    expect(existsSync(join(rootDir, "icons"))).toBe(false);
+    expect(existsSync(join(rootDir, "assets"))).toBe(false);
+    expect(existsSync(join(rootDir, "sw.js"))).toBe(false);
   });
 });

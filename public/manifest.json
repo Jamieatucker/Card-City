@@ -1,7 +1,7 @@
 {
   "name": "Card City",
   "short_name": "Card City",
-  "description": "Offline blackjack, Texas hold'em, American roulette, and Bonanza Rummy.",
+  "description": "Offline blackjack, Texas hold'em, and American roulette.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

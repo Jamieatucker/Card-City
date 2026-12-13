@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Card City — offline blackjack, Texas hold'em, American roulette, and Bonanza Rummy.",
+  "description": "Card City — offline blackjack, Texas hold'em, and American roulette.",
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "node scripts/ensure-vite-index.mjs && vite",

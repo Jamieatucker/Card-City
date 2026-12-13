@@ -1,4 +1,4 @@
-import { isJoker, isRedSuit, suitSymbol, type Card } from "@/lib/cards";
+import { isRedSuit, suitSymbol, type Card } from "@/lib/cards";
 
 export function PlayingCard({
   card,
@@ -15,8 +15,7 @@ export function PlayingCard({
   const className = [
     "playing-card",
     faceUp ? "face-in" : "back deal-in",
-    faceUp && card && !isJoker(card) && isRedSuit(card.suit) ? "red" : "",
-    faceUp && card && isJoker(card) ? "joker" : "",
+    faceUp && card && isRedSuit(card.suit) ? "red" : "",
     selected ? "selected-card" : "",
     onSelect ? "playable-card" : "",
   ]
@@ -26,21 +25,6 @@ export function PlayingCard({
   if (!faceUp || !card) {
     const id = card ? `${card.rank}${card.suit}` : "empty";
     return <div key={`down-${id}`} className={className} role="img" aria-label="Face-down card" />;
-  }
-
-  if (isJoker(card)) {
-    const body = (
-      <div className={className} role="img" aria-label="Joker">
-        <span>Jok</span>
-        <strong>★</strong>
-      </div>
-    );
-    if (!onSelect) return body;
-    return (
-      <button type="button" className="card-button" onClick={onSelect} aria-pressed={selected}>
-        {body}
-      </button>
-    );
   }
 
   const symbol = suitSymbol(card.suit);

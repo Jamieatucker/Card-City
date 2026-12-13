@@ -26,24 +26,10 @@ import {
   type Pocket,
   type RouletteBet,
 } from "@/games/roulette/engine";
-import {
-  bonanzaDetail,
-  callClaim,
-  dealBonanza,
-  keepHand,
-  playMichiganCard,
-  snoozeClaim,
-  startNewMichiganRun,
-  takeWidow,
-  type BonanzaState,
-  type PlayerCount,
-} from "@/games/bonanza/engine";
-import { advanceCpu } from "@/games/bonanza/michiganCpu";
 import type { RandomSource } from "@/lib/random";
 import { resultFromProfit, type HistoryEntry } from "@/lib/stats";
 import { emptyVault, type Vault } from "@/lib/vault";
 import type { Card } from "@/lib/cards";
-import { BONANZA_ANTE } from "@config/table";
 
 function withHistory(vault: Vault, entry: HistoryEntry): Vault {
   return {
@@ -61,10 +47,9 @@ function entry(vault: Vault, partial: Omit<HistoryEntry, "id" | "at">): HistoryE
   };
 }
 
-export function activeTable(vault: Vault): "blackjack" | "poker" | "bonanza" | null {
+export function activeTable(vault: Vault): "blackjack" | "poker" | null {
   if (vault.blackjack && !vault.blackjack.paid) return "blackjack";
   if (vault.poker && !vault.poker.paid) return "poker";
-  if (vault.bonanza && !vault.bonanza.paid) return "bonanza";
   return null;
 }
 
@@ -202,132 +187,6 @@ export function playRoulette(
   } catch (error) {
     return { ...vault, notice: error instanceof Error ? error.message : "The wheel did not spin." };
   }
-}
-
-function settleBonanza(vault: Vault, state: BonanzaState): Vault {
-  // Profit already includes the board ante. Recompute from the pre-deal stack every time
-  // so a mid-hand refresh cannot double-charge the pots.
-  const chips = state.startingChips + state.profit;
-  const base: Vault = { ...vault, chips, bonanza: state, notice: null };
-  if (state.phase !== "done" || state.paid) return base;
-  const paid: BonanzaState = { ...state, paid: true };
-  return withHistory(
-    {
-      ...base,
-      chips,
-      bonanza: paid,
-      bonanzaDealer: (state.dealer + 1) % state.playerCount,
-    },
-    entry(vault, {
-      game: "bonanza",
-      result: resultFromProfit(state.profit),
-      detail: bonanzaDetail(paid),
-      profit: state.profit,
-    }),
-  );
-}
-
-function withBonanzaCpu(vault: Vault, state: BonanzaState, source: RandomSource): Vault {
-  return settleBonanza(vault, advanceCpu(state, source));
-}
-
-export function setBonanzaPlayers(vault: Vault, count: PlayerCount): Vault {
-  if (vault.bonanza && !vault.bonanza.paid) {
-    return { ...vault, notice: "Finish the Bonanza hand before changing the table size." };
-  }
-  return { ...vault, bonanzaPlayers: count, notice: null };
-}
-
-export function startBonanza(vault: Vault, source: RandomSource, deck?: Card[], playerCount?: PlayerCount): Vault {
-  const busy = activeTable(vault);
-  if (busy) return { ...vault, notice: `Finish the ${busy} hand first.` };
-  try {
-    const count = playerCount ?? vault.bonanzaPlayers;
-    const state = dealBonanza({
-      ante: BONANZA_ANTE,
-      dealer: vault.bonanzaDealer % count,
-      playerCount: count,
-      startingChips: vault.chips,
-      source,
-      deck,
-    });
-    return withBonanzaCpu({ ...vault, bonanzaPlayers: count }, state, source);
-  } catch (error) {
-    return { ...vault, notice: error instanceof Error ? error.message : "Could not deal Bonanza." };
-  }
-}
-
-export function bonanzaKeepHand(vault: Vault, source: RandomSource): Vault {
-  const current = vault.bonanza;
-  if (!current || current.paid || current.phase !== "widow") {
-    return { ...vault, notice: "There is no widow choice to make." };
-  }
-  try {
-    return withBonanzaCpu(vault, keepHand(current), source);
-  } catch (error) {
-    return { ...vault, notice: error instanceof Error ? error.message : "Illegal widow action." };
-  }
-}
-
-export function bonanzaTakeWidow(vault: Vault, source: RandomSource): Vault {
-  const current = vault.bonanza;
-  if (!current || current.paid || current.phase !== "widow") {
-    return { ...vault, notice: "There is no widow choice to make." };
-  }
-  try {
-    return withBonanzaCpu(vault, takeWidow(current), source);
-  } catch (error) {
-    return { ...vault, notice: error instanceof Error ? error.message : "Illegal widow action." };
-  }
-}
-
-export function bonanzaPlayCard(vault: Vault, card: Card, source: RandomSource): Vault {
-  const current = vault.bonanza;
-  if (!current || current.paid || current.phase !== "michigan") {
-    return { ...vault, notice: "Michigan is not in play." };
-  }
-  try {
-    const next = current.lead && current.lead.next >= 99 ? startNewMichiganRun(current, card) : playMichiganCard(current, card);
-    return withBonanzaCpu(vault, next, source);
-  } catch (error) {
-    return { ...vault, notice: error instanceof Error ? error.message : "Illegal Michigan play." };
-  }
-}
-
-export function bonanzaCallClaim(vault: Vault, source: RandomSource): Vault {
-  const current = vault.bonanza;
-  if (!current || current.paid || current.phase !== "claims" || !current.claimWaiting) {
-    return { ...vault, notice: "No pot is waiting to be called." };
-  }
-  try {
-    return withBonanzaCpu(vault, callClaim(current), source);
-  } catch (error) {
-    return { ...vault, notice: error instanceof Error ? error.message : "Could not call that pot." };
-  }
-}
-
-export function bonanzaSnoozeClaim(vault: Vault, source: RandomSource): Vault {
-  const current = vault.bonanza;
-  if (!current || current.paid || current.phase !== "claims" || !current.claimWaiting) {
-    return { ...vault, notice: "No pot is waiting to snooze." };
-  }
-  try {
-    return withBonanzaCpu(vault, snoozeClaim(current), source);
-  } catch (error) {
-    return { ...vault, notice: error instanceof Error ? error.message : "Could not snooze that pot." };
-  }
-}
-
-/** Tick claim pots that do not need a user decision (keeps the board paced in the UI). */
-export function bonanzaTickClaims(vault: Vault, source: RandomSource): Vault {
-  const current = vault.bonanza;
-  if (!current || current.paid || current.phase !== "claims" || current.claimWaiting) return vault;
-  return withBonanzaCpu(vault, current, source);
-}
-
-export function clearBonanza(vault: Vault): Vault {
-  if (vault.bonanza && !vault.bonanza.paid) return vault;
-  return { ...vault, bonanza: null, notice: null };
 }
 
 export function rebuy(vault: Vault): Vault {

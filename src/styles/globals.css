@@ -510,33 +510,6 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid rgba(255, 
 :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 
 
-.bonanza-board {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
-  width: min(920px, 100%);
-}
-.bonanza-pot {
-  background: rgba(10, 4, 18, 0.55);
-  border: 1px solid rgba(94, 246, 248, 0.35);
-  border-radius: 14px;
-  padding: 10px 8px;
-  display: grid;
-  gap: 4px;
-  justify-items: center;
-}
-.bonanza-pot.kitty {
-  grid-column: 1 / -1;
-  border-color: var(--gold);
-}
-.bonanza-pot span { color: var(--muted); font-size: 0.78rem; }
-.claim-log {
-  width: min(920px, 100%);
-  text-align: left;
-  margin: 0;
-  padding-left: 18px;
-  color: var(--muted);
-}
 .card-button {
   padding: 0;
   border: none;
@@ -547,15 +520,10 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid rgba(255, 
   outline: 3px solid var(--gold);
   box-shadow: 0 0 0 2px rgba(255, 209, 102, 0.35);
 }
-.playing-card.joker { color: #6b21a8; }
 .playable-card { cursor: pointer; }
 
 @media (min-width: 1100px) {
-  .poster-grid { grid-template-columns: repeat(5, 1fr); }
-}
-
-@media (max-width: 719px) {
-  .bonanza-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .poster-grid { grid-template-columns: repeat(4, 1fr); }
 }
 
 .game-compact .game-head-compact {
@@ -583,34 +551,6 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid rgba(255, 
 .game-compact .controls-compact { gap: 8px; margin-top: 8px; }
 .game-compact .fineprint { margin-top: 10px; }
 .seat-compact h2 { font-size: 1.15rem; margin-bottom: 4px; }
-.bonanza-felt { width: min(960px, 100%); }
-.bonanza-board { gap: 6px; }
-.bonanza-pot { padding: 6px 4px; border-radius: 10px; }
-.bonanza-pot.pot-active {
-  outline: 2px solid var(--gold);
-  box-shadow: 0 0 0 1px rgba(255, 209, 102, 0.35);
-}
-.claim-banner, .michigan-hud {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 16px;
-  justify-content: center;
-  align-items: center;
-  width: min(920px, 100%);
-  padding: 8px 12px;
-  border-radius: 12px;
-  background: rgba(10, 4, 18, 0.72);
-  border: 1px solid rgba(94, 246, 248, 0.35);
-}
-.claim-banner { flex-direction: column; gap: 2px; }
-.michigan-hud > div { display: grid; justify-items: center; gap: 2px; min-width: 72px; }
-.hud-label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; }
-.bonanza-seats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 8px;
-  width: min(960px, 100%);
-}
 .raise-custom {
   display: flex;
   flex-wrap: wrap;
@@ -656,6 +596,5 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid rgba(255, 
 @media (max-width: 719px) {
   .brand-title { font-size: 1.35rem; }
   .brand-mark { width: 30px; height: 30px; }
-  .bonanza-seats { grid-template-columns: 1fr 1fr; }
   .game-compact .playing-card { width: 42px; height: 60px; }
 }

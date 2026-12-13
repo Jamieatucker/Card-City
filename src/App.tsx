@@ -4,7 +4,6 @@ import { LobbyPage } from "@/pages/LobbyPage";
 import { BlackjackPage } from "@/pages/BlackjackPage";
 import { PokerPage } from "@/pages/PokerPage";
 import { RoulettePage } from "@/pages/RoulettePage";
-import { BonanzaPage } from "@/pages/BonanzaPage";
 import { StatsPage } from "@/pages/StatsPage";
 
 export function App() {
@@ -15,7 +14,6 @@ export function App() {
         <Route path="/blackjack" element={<BlackjackPage />} />
         <Route path="/poker" element={<PokerPage />} />
         <Route path="/roulette" element={<RoulettePage />} />
-        <Route path="/bonanza" element={<BonanzaPage />} />
         <Route path="/stats" element={<StatsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

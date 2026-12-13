@@ -2,7 +2,7 @@
 
 ## Overview
 
-The app is a static Vite + React PWA. Game rules do not live in React. Screens call pure engines, then write a single vault to `localStorage`. `vite-plugin-pwa` emits a service worker (`sw.js`) that precaches HTML, CSS, JS, fonts, and icons for offline play. Relative `base: './'` supports GitHub Pages subdirectory hosting (repo **CardCityApp**). Electron can serve the `dist/` export as a Mac shell.
+The app is a static Vite + React PWA. Game rules do not live in React. Screens call pure engines, then write a single vault to `localStorage`. `vite-plugin-pwa` emits a service worker (`sw.js`) that precaches HTML, CSS, JS, fonts, and icons for offline play. Relative `base: './'` supports GitHub Pages subdirectory hosting. Electron can serve the `dist/` export as a Mac shell.
 
 ```mermaid
 flowchart TD
@@ -11,7 +11,6 @@ flowchart TD
     BJ[Blackjack table]
     PK[Hold'em table]
     RL[Roulette table]
-    BZ[Bonanza table]
     Stats[D3 stats board]
     SW[Service worker sw.js]
   end
@@ -22,7 +21,6 @@ flowchart TD
     PKEng[Hand ranks and betting]
     CPU[CPU heuristic]
     Wheel[American wheel 1 in 38]
-    BZEng[Bonanza pots and Michigan]
   end
 
   Vault[(localStorage wallet and history)]
@@ -31,7 +29,6 @@ flowchart TD
   Lobby --> BJ
   Lobby --> PK
   Lobby --> RL
-  Lobby --> BZ
   Lobby --> Stats
   BJ --> BJEng
   PK --> PKEng
@@ -39,11 +36,9 @@ flowchart TD
   BJEng --> Shoe
   PKEng --> Shoe
   RL --> Wheel
-  BZ --> BZEng
   BJEng --> Vault
   PKEng --> Vault
   Wheel --> Vault
-  BZEng --> Vault
   Vault --> Stats
   SW --> Lobby
   Electron --> Lobby
@@ -54,26 +49,23 @@ flowchart TD
 | Piece | Path | Role |
 | --- | --- | --- |
 | Randomness | `src/lib/random.ts` | Unbiased integers, Fisher-Yates, entropy mix |
-| Cards | `src/lib/cards.ts` | 52-card shoe; 53-card joker shoe for Bonanza |
+| Cards | `src/lib/cards.ts` | 52-card shoe |
 | Blackjack | `src/games/blackjack/engine.ts` | Deal, hit, stand, double, split, settle |
 | Poker ranks | `src/games/poker/evaluator.ts` | Best five cards out of five or more |
 | Poker table | `src/games/poker/engine.ts` | Blinds, betting, showdown |
 | Poker CPU | `src/games/poker/cpu.ts` | One decision at a time for the house |
 | Roulette | `src/games/roulette/engine.ts` | Bets, odds, spin, payout |
-| Bonanza | `src/games/bonanza/engine.ts` | 4–6 seat deal, paced Call/Snooze claims, Michigan HUD rules, vault normalize |
-| Bonanza CPU | `src/games/bonanza/michiganCpu.ts` | House widow/claims/Michigan decisions |
-| Bonanza HUD | `src/components/bonanza/*` | `ClaimBanner`, `MichiganHud` presentational pieces |
 | Wheel order | `data/wheel.ts` | Visual American wheel. Not the probability list |
 | Session | `src/games/session.ts` | Moves chips and appends history |
 | Vault | `src/lib/vault.ts` | Versioned JSON in `localStorage` |
-| Stats | `src/lib/stats.ts` and `src/components/StatsBoard.tsx` | Tallies and D3 marks |
+| Stats | `src/lib/stats.ts` and `src/components/StatsBoard.tsx` | Tallies and D3 marks for blackjack, hold'em, and roulette |
 | PWA | `public/manifest.json`, `vite.config.ts` | Manifest + Workbox precache |
 | Shell | `electron/main.cjs` | Local static server and window |
 
 ## Workflow
 
 1. The player opens a table. If another hand is unpaid, the session refuses the new deal.
-2. Card games build one shuffled shoe and deal both seats from it. Roulette draws one pocket index from 38. Bonanza deals a 53-card pack across 4–6 seats plus widow, paces claim pots (Call/Snooze), then Michigan.
+2. Card games build one shuffled shoe and deal both seats from it. Roulette draws one pocket index from 38.
 3. The screen applies the returned vault in one step, so a strict-mode double render cannot charge the wallet twice.
 4. On a finished hand the session stores the result, profit, and a short detail string.
 5. Stats read that history. D3 draws from the summary. It does not own the numbers.
@@ -91,4 +83,4 @@ flowchart TD
 
 ## Error handling
 
-Illegal bets and illegal poker or Michigan actions return the same vault plus a notice. They do not throw into the screen. A corrupt save string falls back to a fresh $1,000 wallet. A hand in progress is stored inside the vault, so a refresh resumes it instead of deleting the bet.
+Illegal bets and illegal poker actions return the same vault plus a notice. They do not throw into the screen. A corrupt save string falls back to a fresh $1,000 wallet. A hand in progress is stored inside the vault, so a refresh resumes it instead of deleting the bet.

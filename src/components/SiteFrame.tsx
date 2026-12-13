@@ -9,7 +9,6 @@ const LINKS = [
   { href: "/blackjack", label: "Blackjack" },
   { href: "/poker", label: "Hold'em" },
   { href: "/roulette", label: "Roulette" },
-  { href: "/bonanza", label: "Bonanza" },
   { href: "/stats", label: "Stats" },
 ];
 
@@ -37,7 +36,7 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
             <img className="brand-mark" src="./icons/icon-192.png" width={36} height={36} alt="" />
             <span className="brand-copy">
               <span className="brand-title">Card City</span>
-              <small className="brand-tag">Miami after dark</small>
+              <small className="brand-tag">Games on the go</small>
             </span>
           </Link>
           <nav className="nav" aria-label="Games">
@@ -74,10 +73,8 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
 function unfinished(vault: {
   blackjack: { paid: boolean } | null;
   poker: { paid: boolean } | null;
-  bonanza: { paid: boolean } | null;
 }): boolean {
   if (vault.blackjack && !vault.blackjack.paid) return true;
   if (vault.poker && !vault.poker.paid) return true;
-  if (vault.bonanza && !vault.bonanza.paid) return true;
   return false;
 }

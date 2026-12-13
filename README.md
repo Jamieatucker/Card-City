@@ -4,7 +4,7 @@
   <img src="public/icons/icon-192.png" alt="Card City logo" width="96" height="96" />
 </p>
 
-Offline Progressive Web App for local card tables: blackjack, Texas hold'em, American roulette, and Bonanza Rummy. One wallet. Saves stay in this browser (`localStorage`). No backend.
+Offline Progressive Web App for local card tables: blackjack, Texas hold'em, and American roulette. One wallet. Saves stay in this browser (`localStorage`). No backend.
 
 Live site: [jamieatucker.github.io/Card-City](https://jamieatucker.github.io/Card-City/). The Vite `base` is `./` so relative asset URLs work on GitHub Pages.
 
@@ -61,15 +61,6 @@ Install from the browser (“Add to Home Screen” / install icon) after a produ
 - Wheel has 38 pockets: 0, 00, and 1–36. Each pocket is 1 in 38.
 - Straight-up pays 35 to 1. Dozens and columns pay 2 to 1. Red/black, odd/even, and high/low pay 1 to 1.
 - Greens (0 / 00) lose outside color and parity bets.
-
-### Bonanza (Michigan Rummy)
-
-Based on Parker Brothers / Hasbro Bonanza Rummy (see [Hasbro rules PDF](https://www.hasbro.com/common/instruct/BonanzaRummy.PDF) and [Spielbound overview](https://spielbound.org/game-title/bonanza-rummy)).
-
-- Two players (you and the house). Each antes one chip on all ten board pots: Joker, Q♠/J♦, Sequence, 10♦/2♠, Poker, A♠, K♥, Q♦, J♣, and the Kitty.
-- A 52-card pack plus one joker is dealt entirely, including an unseen widow hand. The dealer keeps their hand or takes the widow.
-- Upper board: claim the Joker pot, Q♠+J♦, the best three-card same-suit sequence, 10♦+2♠, then compare best five-card poker hands for the Poker pot.
-- Michigan: play ascending cards in a suit. A♠, K♥, Q♦, and J♣ pay their pots when played. First player to empty their hand wins the Kitty plus one ante per card left in the other hand.
 
 ### Wallet and stats
 

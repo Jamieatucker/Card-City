@@ -1,6 +1,6 @@
 # Card City
 
-Card City is an offline night of blackjack, heads-up Texas hold'em, American roulette, and Bonanza Rummy. One wallet starts at $1,000 and moves with the player. Chips are not money. A finished round shows a large You win or You lose. A swing over $500 throws confetti. D3 charts the wins, losses, win percentage, and the hand or number that shows up most. The production build is a Progressive Web App: relative `base: './'` for GitHub Pages (`CardCityApp`), a manifest with `start_url`/`scope` of `./`, and a Workbox service worker (`sw.js`) that caches the app shell for offline use.
+Card City is an offline night of blackjack, heads-up Texas hold'em, and American roulette. One wallet starts at $1,000 and moves with the player. Chips are not money. A finished round shows a large You win or You lose. A swing over $500 throws confetti. D3 charts the wins, losses, win percentage, and the hand or number that shows up most. The production build is a Progressive Web App: relative `base: './'` for GitHub Pages, a manifest with `start_url`/`scope` of `./`, and a Workbox service worker (`sw.js`) that caches the app shell for offline use.
 
 ## What it does
 
@@ -10,16 +10,14 @@ Hold'em is heads-up and no-limit. Blinds are $10 and $20. The button posts the s
 
 Roulette uses the American wheel: 0, 00, and 1 through 36. A straight pays 35 to 1. A dozen or column pays 2 to 1. Red, black, odd, even, low, and high pay 1 to 1 and lose on green.
 
-Bonanza antes chips on ten board pots, deals a 53-card pack with a widow, pays claim and poker pots, then plays Michigan. Money cards (A♠, K♥, Q♦, J♣) pay when played. First out takes the kitty plus one ante per card left in the other hand.
-
-The stats board keeps every finished hand. Win percentage is wins divided by all hands, so a push counts in the denominator. Filter the charts by game. Clear stats leaves the wallet alone. Saves stay in `localStorage` under `card-city-v1`.
+The stats board keeps every finished hand for blackjack, hold'em, and roulette. Win percentage is wins divided by all hands, so a push counts in the denominator. Filter the charts by game. Clear stats leaves the wallet alone. Saves stay in `localStorage` under `card-city-v1`.
 
 ## How it was built
 
-The rules are pure TypeScript in `src/games`, which is why the tests do not need a browser. Blackjack and hold'em deal from one shuffled 52-card shoe. The shuffle is Fisher-Yates with rejection sampling. Roulette mixes a second random word with XOR without changing 1-in-38 odds. Bonanza uses a joker shoe and board pots in `src/games/bonanza/engine.ts`.
+The rules are pure TypeScript in `src/games`, which is why the tests do not need a browser. Blackjack and hold'em deal from one shuffled 52-card shoe. The shuffle is Fisher-Yates with rejection sampling. Roulette mixes a second random word with XOR without changing 1-in-38 odds.
 
 React screens in `src/components` call those engines through `src/games/session.ts`. Vite builds the SPA; `vite-plugin-pwa` emits `sw.js`. HashRouter keeps client routes working on GitHub Pages. Electron can serve `dist/` as a Mac app.
 
 ## How to change it
 
-Payouts and dealer rules live in `src/games/blackjack/engine.ts`. Poker betting and hand ranks live in `src/games/poker`. Wheel odds live in `src/games/roulette/engine.ts`. Bonanza pots and Michigan live in `src/games/bonanza/engine.ts`. Colors and layout live in `src/styles/globals.css`. Add a case to `tests/` before trusting a rule change, then run `npm test`. `npm run dev` opens Vite. `npm run build` writes the offline PWA into `dist/`.
+Payouts and dealer rules live in `src/games/blackjack/engine.ts`. Poker betting and hand ranks live in `src/games/poker`. Wheel odds live in `src/games/roulette/engine.ts`. Colors and layout live in `src/styles/globals.css`. Add a case to `tests/` before trusting a rule change, then run `npm test`. `npm run dev` opens Vite. `npm run build` writes the offline PWA into `dist/`.

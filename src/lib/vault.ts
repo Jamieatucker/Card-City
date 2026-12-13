@@ -1,8 +1,7 @@
 import { HISTORY_LIMIT, LEGACY_STORAGE_KEY, STARTING_CHIPS, STORAGE_KEY } from "@config/table";
 import type { BlackjackState } from "@/games/blackjack/engine";
-import { isPlayerCount, normalizeBonanzaState, type BonanzaState } from "@/games/bonanza/engine";
 import type { Seat, PokerState } from "@/games/poker/engine";
-import type { HistoryEntry } from "@/lib/stats";
+import { GAME_IDS, type HistoryEntry } from "@/lib/stats";
 import { browserVaultIdb, vaultIdbKey, type VaultIdb } from "@/lib/vaultIdb";
 
 export interface Vault {
@@ -11,13 +10,8 @@ export interface Vault {
   history: HistoryEntry[];
   /** Button seat for the next poker hand. 0 is the user. */
   button: Seat;
-  /** Dealer seat for the next Bonanza deal. 0 is the user. */
-  bonanzaDealer: number;
-  /** Preferred Bonanza table size (4–6). */
-  bonanzaPlayers: 4 | 5 | 6;
   blackjack: BlackjackState | null;
   poker: PokerState | null;
-  bonanza: BonanzaState | null;
   notice: string | null;
 }
 
@@ -27,11 +21,8 @@ export function emptyVault(): Vault {
     chips: STARTING_CHIPS,
     history: [],
     button: 0,
-    bonanzaDealer: 0,
-    bonanzaPlayers: 4,
     blackjack: null,
     poker: null,
-    bonanza: null,
     notice: null,
   };
 }
@@ -45,29 +36,39 @@ function isSeat(value: unknown): value is Seat {
   return value === 0 || value === 1;
 }
 
+function isHistoryEntry(value: unknown): value is HistoryEntry {
+  if (!value || typeof value !== "object") return false;
+  const entry = value as Partial<HistoryEntry>;
+  return (
+    typeof entry.id === "string" &&
+    typeof entry.detail === "string" &&
+    typeof entry.profit === "number" &&
+    typeof entry.at === "number" &&
+    (entry.result === "win" || entry.result === "loss" || entry.result === "push") &&
+    typeof entry.game === "string" &&
+    (GAME_IDS as readonly string[]).includes(entry.game)
+  );
+}
+
 export function deserializeVault(raw: string | null): Vault {
   if (!raw) return emptyVault();
   try {
-    const parsed = JSON.parse(raw) as Partial<Vault>;
+    const parsed = JSON.parse(raw) as Partial<Vault> & { history?: unknown[] };
     if (!parsed || parsed.version !== 1 || typeof parsed.chips !== "number" || !Number.isFinite(parsed.chips)) {
       return emptyVault();
     }
-    const bonanza = normalizeBonanzaState(parsed.bonanza);
-    const preferredPlayers = isPlayerCount(parsed.bonanzaPlayers) ? parsed.bonanzaPlayers : 4;
-    /** Live hand wins: resume the same seat count after a refresh mid-claims. */
-    const bonanzaPlayers =
-      bonanza && !bonanza.paid && isPlayerCount(bonanza.playerCount) ? bonanza.playerCount : preferredPlayers;
+
+    const history = Array.isArray(parsed.history)
+      ? parsed.history.filter(isHistoryEntry).slice(-HISTORY_LIMIT)
+      : [];
 
     return {
       version: 1,
       chips: Math.max(0, Math.floor(parsed.chips)),
-      history: Array.isArray(parsed.history) ? parsed.history.slice(-HISTORY_LIMIT) : [],
+      history,
       button: isSeat(parsed.button) ? parsed.button : 0,
-      bonanzaDealer: typeof parsed.bonanzaDealer === "number" ? Math.max(0, Math.floor(parsed.bonanzaDealer)) : 0,
-      bonanzaPlayers,
       blackjack: parsed.blackjack ?? null,
       poker: parsed.poker ?? null,
-      bonanza,
       notice: null,
     };
   } catch {

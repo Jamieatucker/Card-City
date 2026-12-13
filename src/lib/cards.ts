@@ -6,17 +6,10 @@ export const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q
 export type Suit = (typeof SUITS)[number];
 export type Rank = (typeof RANKS)[number];
 
-export interface StandardCard {
+export interface Card {
   suit: Suit;
   rank: Rank;
 }
-
-export interface JokerCard {
-  suit: "joker";
-  rank: "joker";
-}
-
-export type Card = StandardCard | JokerCard;
 
 const SUIT_SYMBOL: Record<Suit, string> = {
   spades: "♠",
@@ -25,25 +18,16 @@ const SUIT_SYMBOL: Record<Suit, string> = {
   clubs: "♣",
 };
 
-export function isJoker(card: Card): card is JokerCard {
-  return card.rank === "joker";
-}
-
-export function isStandardCard(card: Card): card is StandardCard {
-  return !isJoker(card);
-}
-
-export function suitSymbol(suit: Suit | "joker"): string {
-  if (suit === "joker") return "★";
+export function suitSymbol(suit: Suit): string {
   return SUIT_SYMBOL[suit];
 }
 
-export function isRedSuit(suit: Suit | "joker"): boolean {
+export function isRedSuit(suit: Suit): boolean {
   return suit === "hearts" || suit === "diamonds";
 }
 
-export function createDeck(): StandardCard[] {
-  const deck: StandardCard[] = [];
+export function createDeck(): Card[] {
+  const deck: Card[] = [];
   for (const suit of SUITS) {
     for (const rank of RANKS) {
       deck.push({ suit, rank });
@@ -52,24 +36,13 @@ export function createDeck(): StandardCard[] {
   return deck;
 }
 
-export function createJokerDeck(): Card[] {
-  return [...createDeck(), { suit: "joker", rank: "joker" }];
-}
-
 /** One shuffled 52-card shoe. User and CPU are dealt from this same shoe. */
-export function shuffledShoe(source: RandomSource): StandardCard[] {
+export function shuffledShoe(source: RandomSource): Card[] {
   return shuffle(createDeck(), source);
 }
 
-/** 52 cards plus one joker, shuffled once for Bonanza. */
-export function shuffledJokerShoe(source: RandomSource): Card[] {
-  return shuffle(createJokerDeck(), source);
-}
-
-export function rankValue(rank: Rank | "joker"): number {
+export function rankValue(rank: Rank): number {
   switch (rank) {
-    case "joker":
-      return 0;
     case "A":
       return 14;
     case "K":
@@ -84,12 +57,10 @@ export function rankValue(rank: Rank | "joker"): number {
 }
 
 export function isTenValue(card: Card): boolean {
-  if (isJoker(card)) return false;
   return card.rank === "10" || card.rank === "J" || card.rank === "Q" || card.rank === "K";
 }
 
 export function cardLabel(card: Card): string {
-  if (isJoker(card)) return "Joker";
   return `${card.rank}${suitSymbol(card.suit)}`;
 }
 
@@ -112,7 +83,7 @@ export function sameMultiset(left: readonly Card[], right: readonly Card[]): boo
 }
 
 export function findCard(hand: readonly Card[], suit: Suit, rank: Rank): Card | undefined {
-  return hand.find((card) => isStandardCard(card) && card.suit === suit && card.rank === rank);
+  return hand.find((card) => card.suit === suit && card.rank === rank);
 }
 
 export function removeCard(hand: readonly Card[], target: Card): Card[] {

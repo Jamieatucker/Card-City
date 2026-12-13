@@ -4,8 +4,6 @@ export const STARTING_CHIPS = 1000;
 export const MIN_BET = 10;
 export const SMALL_BLIND = 10;
 export const BIG_BLIND = 20;
-/** One chip on each of the ten Bonanza board pots. */
-export const BONANZA_ANTE = 10;
 export const HISTORY_LIMIT = 400;
 
 /** Roulette and general chip sizes. 25 is allowed because those payouts stay whole. */

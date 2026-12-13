@@ -9,7 +9,6 @@ const GAME_LABEL: Record<GameId, string> = {
   blackjack: "Blackjack",
   poker: "Hold'em",
   roulette: "Roulette",
-  bonanza: "Bonanza",
 };
 
 export function StatsBoard() {

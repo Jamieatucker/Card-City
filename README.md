@@ -6,9 +6,9 @@
 
 Offline Progressive Web App for local card tables: blackjack, Texas hold'em, American roulette, and Bonanza Rummy. One wallet. Saves stay in this browser (`localStorage`). No backend.
 
-GitHub Pages repo name: **CardCityApp**. The Vite `base` is `./` so the build works from that subdirectory.
+Live site: [jamieatucker.github.io/Card-City](https://jamieatucker.github.io/Card-City/). The Vite `base` is `./` so relative asset URLs work on GitHub Pages.
 
-**Deploy:** GitHub Pages serves from **`main` / `docs`**. Build with `npm run build`, then copy the site into `docs/` with `npm run pages:sync`, commit, and push `main`. In Settings → Pages, set Source to **Deploy from a branch** → `main` / `/docs`. Serving `main` at the repo root fails because browsers cannot run raw `src/main.tsx`. The old orphan `gh-pages` branch is no longer used.
+**Deploy:** GitHub Pages serves from **`main` / `/`** (repo root). Build with `npm run build`, publish the PWA shell to the repo root with `npm run pages:sync`, then commit and push `main`. That sync writes root `index.html` + `manifest.json` (plus `assets/`, `icons/`, `sw.js`) and removes those PWA files from `docs/` so documentation markdown stays untouched. In Settings → Pages, set Source to **Deploy from a branch** → `main` / `/` (root). `npm run dev` / `npm run build` restore the Vite entry from `scripts/vite-index.html` before starting Vite.
 
 ## Run locally
 

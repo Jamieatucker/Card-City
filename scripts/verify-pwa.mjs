@@ -1,15 +1,19 @@
 #!/usr/bin/env node
 /**
- * Post-build guard for GitHub Pages subdirectory hosting (CardCityApp).
+ * Post-build guard for Card-City GitHub Pages root hosting.
  * Fails if the service worker, relative asset URLs, or manifest scope are missing.
+ *
+ * With `--published`, also asserts the repo-root publish layout (and that docs/ has no PWA shell).
  */
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { assertDocsHasNoPwa, assertRootHasPwa } from "./pages-sync.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
 const errors = [];
+const checkPublished = process.argv.includes("--published");
 
 function fail(message) {
   errors.push(message);
@@ -74,6 +78,15 @@ if (!sw.includes("precache") && !sw.includes("workbox") && !sw.includes("Precach
   fail("sw.js does not look like a Workbox precache worker");
 }
 
+if (checkPublished) {
+  try {
+    assertRootHasPwa(root);
+    assertDocsHasNoPwa(join(root, "docs"));
+  } catch (error) {
+    fail(error instanceof Error ? error.message : String(error));
+  }
+}
+
 if (errors.length) {
   console.error("PWA verify failed:");
   for (const error of errors) console.error(` - ${error}`);
@@ -85,3 +98,7 @@ console.log(" - dist/sw.js");
 console.log(" - relative ./assets URLs");
 console.log(' - manifest start_url/scope "./"');
 console.log(" - apple-touch + any/maskable icons present");
+if (checkPublished) {
+  console.log(" - repo-root PWA publish layout");
+  console.log(" - docs/ has no PWA index/manifest shell");
+}
